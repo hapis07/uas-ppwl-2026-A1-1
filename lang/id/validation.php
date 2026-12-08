@@ -26,6 +26,7 @@ return [
         'file'    => ':Attribute minimal :min kilobyte.',
         'numeric' => ':Attribute minimal :min.',
         'string'  => ':Attribute minimal :min karakter.',
+
     ],
     'required'  => ':Attribute wajib diisi.',
     'string'    => ':Attribute harus berupa teks.',

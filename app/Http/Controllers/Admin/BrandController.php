@@ -33,6 +33,8 @@ class BrandController extends Controller
     public function edit(Brand $brand)
     {
         return view('admin.brands.form', compact('brand'));
+
+        return back()->with('success', 'Merek berhasil dihapus.');
     }
 
     public function update(Request $request, Brand $brand)
@@ -43,6 +45,8 @@ class BrandController extends Controller
         $brand->update($data);
 
         return redirect()->route('admin.brands.index');
+
+        return back()->with('success', 'Merek berhasil dihapus.');
     }
 
     public function destroy(Brand $brand)
