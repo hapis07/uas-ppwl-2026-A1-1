@@ -19,7 +19,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::get('/galeri', [HomeController::class, 'galeri'])->name('galeri');
 Route::get('/mobil/{car}', [HomeController::class, 'show'])->name('cars.show'); // {car} = slug (BAB 12)
-Route::get('/admin/orders/export', [Admin\OrderController::class, 'export'])->name('admin.orders.export');
+
 
 // Halaman login & daftar hanya untuk yang belum login
 Route::middleware('guest')->group(function () {
@@ -51,12 +51,13 @@ Route::middleware(['auth', 'isAdmin'])->prefix('admin')->name('admin.')->group(f
 
     Route::resource('brands', Admin\BrandController::class)->except('show');
 
-    // Rute khusus diletakkan SEBELUM resource agar tidak tertangkap {car}
     Route::get('cars/template', [Admin\CarController::class, 'template'])->name('cars.template');
     Route::post('cars/import', [Admin\CarController::class, 'import'])->name('cars.import');
     Route::post('cars/{car}/photos', [Admin\CarController::class, 'storePhotos'])->name('cars.photos.store');
     Route::delete('photos/{photo}', [Admin\CarController::class, 'destroyPhoto'])->name('photos.destroy');
     Route::resource('cars', Admin\CarController::class)->except('show');
+
+    Route::get('orders/export', [Admin\OrderController::class, 'export'])->name('orders.export');
 
     Route::get('orders', [Admin\OrderController::class, 'index'])->name('orders.index');
     Route::put('orders/{order}', [Admin\OrderController::class, 'update'])->name('orders.update');

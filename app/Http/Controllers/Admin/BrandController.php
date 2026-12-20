@@ -12,7 +12,9 @@ class BrandController extends Controller
 {
     public function index()
     {
-        $brands = Brand::withCount('cars')->orderBy('name')->paginate(10);
+        $brands = Brand::withCount('cars')
+            ->orderBy('name')
+            ->paginate(10);
 
         return view('admin.brands.index', compact('brands'));
     }
@@ -24,35 +26,47 @@ class BrandController extends Controller
 
     public function store(Request $request)
     {
-        $data = $request->validate(['name' => 'required|string|max:50|unique:brands,name']);
+        $data = $request->validate([
+            'name' => 'required|string|max:50|unique:brands,name',
+        ]);
+
         Brand::create($data);
 
-        return redirect()->route('admin.brands.index');
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Merek berhasil ditambahkan.');
     }
 
     public function edit(Brand $brand)
     {
         return view('admin.brands.form', compact('brand'));
-
-        return back()->with('success', 'Merek berhasil dihapus.');
     }
 
     public function update(Request $request, Brand $brand)
     {
         $data = $request->validate([
-            'name' => ['required', 'string', 'max:50', Rule::unique('brands', 'name')->ignore($brand->id)],
+            'name' => [
+                'required',
+                'string',
+                'max:50',
+                Rule::unique('brands', 'name')->ignore($brand->id),
+            ],
         ]);
+
         $brand->update($data);
 
-        return redirect()->route('admin.brands.index');
-
-        return back()->with('success', 'Merek berhasil dihapus.');
+        return redirect()
+            ->route('admin.brands.index')
+            ->with('success', 'Merek berhasil diperbarui.');
     }
 
     public function destroy(Brand $brand)
     {
         if ($brand->cars()->exists()) {
-            return back()->with('error', 'Merek masih dipakai oleh data mobil, tidak bisa dihapus.');
+            return back()->with(
+                'error',
+                'Merek masih dipakai oleh data mobil, tidak bisa dihapus.'
+            );
         }
 
         $brand->delete();

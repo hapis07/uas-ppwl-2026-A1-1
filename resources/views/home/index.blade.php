@@ -11,55 +11,123 @@
         <p class="text-muted mb-0">Pilih mobil impian Anda. Login untuk memesan.</p>
     </div>
 
-    {{-- BAB 6: fitur pencarian & filter --}}
+    {{-- Fitur pencarian dan filter --}}
     <form method="GET" action="{{ route('home') }}" class="d-flex flex-wrap gap-2">
-        <input type="text" name="q" value="{{ request('q') }}" class="form-control" placeholder="Cari mobil / merek...">
+        <input
+            type="text"
+            name="q"
+            value="{{ request('q') }}"
+            class="form-control"
+            placeholder="Cari mobil / merek..."
+        >
+
         <select name="merek" class="form-select w-auto">
             <option value="">Semua merek</option>
             @foreach ($brands as $brand)
-                <option value="{{ $brand->slug }}" @selected(request('merek') === $brand->slug)>{{ $brand->name }}</option>
+                <option
+                    value="{{ $brand->slug }}"
+                    @selected(request('merek') === $brand->slug)
+                >
+                    {{ $brand->name }}
+                </option>
             @endforeach
         </select>
+
         <select name="transmisi" class="form-select w-auto">
             <option value="">Semua transmisi</option>
             @foreach (\App\Models\Car::TRANSMISI as $t)
-                <option @selected(request('transmisi') === $t)>{{ $t }}</option>
+                <option
+                    value="{{ $t }}"
+                    @selected(request('transmisi') === $t)
+                >
+                    {{ $t }}
+                </option>
             @endforeach
         </select>
-        <button class="btn btn-primary"><i class="bi bi-search"></i> Cari</button>
-        @if (request()->hasAny(['q', 'merek', 'transmisi']))
-            <a href="{{ route('home') }}" class="btn btn-outline-secondary">Reset</a>
+
+        <select name="bahan_bakar" class="form-select w-auto">
+            <option value="">Semua bahan bakar</option>
+            @foreach (\App\Models\Car::BAHAN_BAKAR as $fuel)
+                <option
+                    value="{{ $fuel }}"
+                    @selected(request('bahan_bakar') === $fuel)
+                >
+                    {{ $fuel }}
+                </option>
+            @endforeach
+        </select>
+
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-search"></i> Cari
+        </button>
+
+        @if (request()->hasAny(['q', 'merek', 'transmisi', 'bahan_bakar']))
+            <a href="{{ route('home') }}" class="btn btn-outline-secondary">
+                Reset
+            </a>
         @endif
     </form>
 </div>
 
 <div class="row g-4">
     @forelse ($cars as $car)
-        <div class="col-sm-6 col-lg-3">
+        <div class="col-sm-6 col-lg-4">
             <div class="card h-100 shadow-sm border-0">
                 <a href="{{ route('cars.show', $car) }}">
-                    <img src="{{ $car->photo_url }}" class="card-img-top" alt="{{ $car->nama_lengkap }}" loading="lazy">
+                    <img
+                        src="{{ $car->photo_url }}"
+                        class="card-img-top"
+                        alt="{{ $car->nama_lengkap }}"
+                        loading="lazy"
+                    >
                 </a>
+
                 <div class="card-body">
                     <div class="d-flex justify-content-between align-items-start">
-                        <h5 class="card-title mb-1">{{ $car->nama_lengkap }}</h5>
+                        <h5 class="card-title mb-1">
+                            {{ $car->nama_lengkap }}
+                        </h5>
+
                         @include('partials.status-mobil', ['status' => $car->status])
                     </div>
+
                     <p class="text-muted small mb-2">
-                        {{ $car->year }} &middot; {{ number_format($car->mileage, 0, ',', '.') }} km &middot; {{ $car->transmission }} &middot; {{ $car->fuel }}
+                        {{ $car->year }}
+                        &middot;
+                        {{ number_format($car->mileage, 0, ',', '.') }} km
+                        &middot;
+                        {{ $car->transmission }}
+                        &middot;
+                        {{ $car->fuel }}
                     </p>
-                    {{-- BAB 6: format rupiah memakai helper rupiah() --}}
-                    <h5 class="text-primary mb-0">{{ rupiah($car->price) }}</h5>
+
+                    <h5 class="text-primary mb-0">
+                        {{ rupiah($car->price) }}
+                    </h5>
                 </div>
+
                 <div class="card-footer bg-white border-0 pb-3">
-                    <a href="{{ route('cars.show', $car) }}" class="btn btn-outline-primary w-100">Lihat Detail</a>
+                    <a
+                        href="{{ route('cars.show', $car) }}"
+                        class="btn btn-outline-primary w-100"
+                    >
+                        Lihat Detail
+                    </a>
                 </div>
             </div>
         </div>
     @empty
         <div class="col-12">
-            <div class="alert alert-info">Mobil yang Anda cari tidak ditemukan.</div>
+            <div class="alert alert-info">
+                Mobil yang Anda cari tidak ditemukan.
+            </div>
         </div>
     @endforelse
 </div>
+
+{{-- Pagination --}}
+<div class="d-flex justify-content-center mt-4">
+    {{ $cars->links() }}
+</div>
+
 @endsection
